@@ -139,9 +139,13 @@ var faceLinks = {
 var faces = {
   top:    ["c1","c2","c3","c4","c5","c6","c7","c8","c9"],
   back:   ["c10","c11","c12","c22","c23","c24","c34","c35","c36"],
-  right:  ["c13","c14","c15","c25","c26","c27","c37","c38","c39"],
-  front:  ["c16","c17","c18","c28","c29","c30","c40","c41","c42"],
-  left:   ["c19","c20","c21","c31","c32","c33","c43","c44","c45"],
+  // right, front, left: each row is ordered left→right as seen from outside that face.
+  // rotationY:90 (right) maps local-left to world-front; cubie z+50 is front, so goes first.
+  right:  ["c15","c14","c13","c27","c26","c25","c39","c38","c37"],
+  // front: no Y rotation, but BoxPos lists cubies right→left (c9→c7); reverse so c7 (x-50) is first.
+  front:  ["c18","c17","c16","c30","c29","c28","c42","c41","c40"],
+  // left: rotationY:-90 maps local-left to world-back; cubie z-50 is back, so goes first.
+  left:   ["c21","c20","c19","c33","c32","c31","c45","c44","c43"],
   bottom: ["c46","c47","c48","c49","c50","c51","c52","c53","c54"]
 };
 
