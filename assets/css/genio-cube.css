@@ -1,0 +1,121 @@
+/* =============================================================================
+ * GENIO RUBIK'S CUBE - WordPress plugin CSS
+ * -----------------------------------------------------------------------------
+ * Based on the original pen CSS supplied in the developer brief. The cube's
+ * own rules are unchanged; only the embedding-related rules noted in the brief
+ * (section 2) have been reworked:
+ *
+ *   1. POSITIONING  - #holder is now position:relative (was absolute, pinned
+ *      to the page's top-left). It sits inside .genio-cube-wrapper and flows
+ *      with the page.
+ *   2. SIZE          - handled by scaling #holder with a CSS transform (scale
+ *      factor set inline per-instance by the plugin PHP). The wrapper reserves
+ *      the scaled footprint (also set inline) so surrounding content doesn't
+ *      overlap the cube. The cube's internal geometry (in the JS) is untouched.
+ *   3. POSITION (align) - .genio-cube-align-left/center/right on the wrapper.
+ *   4. BACKGROUND    - .genio-cube-bg-solid / .genio-cube-bg-transparent on
+ *      the wrapper, toggling #holder's background.
+ *
+ * Structural rules for the cube itself (.cube, .cube span, etc.) are copied
+ * over unchanged from the supplied genio-cube.css.
+ * ========================================================================== */
+
+
+/* ---- Wrapper: plugin-owned, one per shortcode instance ---- */
+
+.genio-cube-wrapper {
+	position: relative;
+	overflow: visible; /* the scaled #holder handles its own clipping */
+}
+
+/* Alignment of the cube within its content column. Width is set inline per
+ * instance (the scaled footprint), so margin auto can position that box. */
+.genio-cube-wrapper.genio-cube-align-left   { margin: 0 auto 0 0; }
+.genio-cube-wrapper.genio-cube-align-center { margin: 0 auto; }
+.genio-cube-wrapper.genio-cube-align-right  { margin: 0 0 0 auto; }
+
+/* Background control. #holder's own background rule below still applies as
+ * the default (solid); this class overrides it to transparent when chosen. */
+.genio-cube-wrapper.genio-cube-bg-transparent #holder { background: transparent; }
+.genio-cube-wrapper.genio-cube-bg-solid #holder { background: rgba(255,255,255,0.7); }
+
+.genio-cube-notice {
+	padding: 12px 16px;
+	background: #fff3cd;
+	border: 1px solid #ffe69c;
+	border-radius: 4px;
+	color: #664d03;
+	font-family: Helvetica, Arial, sans-serif;
+	font-size: 14px;
+}
+
+
+/* ---- The cube's stage / viewport ----
+ * Fixed 480 x 480, clipped (overflow:hidden). Scaled as a whole via a CSS
+ * transform (see the plugin PHP, which sets `transform: scale(...)` inline
+ * per instance) so nothing inside is clipped incorrectly by the resize.
+ * transform-origin: top left keeps the scaled box aligned with the wrapper's
+ * reserved footprint. */
+#holder {
+	width: 480px;
+	height: 480px;
+	overflow: hidden;
+	position: relative;
+	top: 0;
+	left: 0;
+	-webkit-user-select: none;
+	user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	z-index: 1;
+	background: rgba(255,255,255,0.7); /* default; overridden by .genio-cube-bg-* above */
+	transform-origin: top left;
+}
+
+/* The cube container. Anchored at the centre of the stage; the cubies are
+ * positioned around this point, so the cube self-centres here. Unchanged. */
+#cc { left: 50%; top: 50%; position: absolute; }
+
+/* The (dormant) drag area. Only relevant if drag-to-spin is wired up later.
+ * Unchanged from the original pen. */
+#gb { left: -6000px; top: -160px; position: absolute; width: 12800px; height: 800px; }
+
+/* Each small cube is a 1px anchor; its faces are positioned around it. */
+.cube { position: absolute; width: 1px; height: 1px; }
+
+/* A single face panel of a cubie, 50px square. The dark base shows in the
+ * gaps between stickers. */
+.cube span { width: 50px; height: 50px; background: #000; position: absolute; display: block; box-shadow: inset 0px 0px 6px rgba(255,255,255,0.3); }
+
+/* The visible coloured sticker that sits on a face. The script sets its
+ * background colour to the brand face colour. */
+.cube span b { width: 46px; height: 46px; background: #f00; position: absolute; left: 2px; top: 2px; display: block; border-radius: 5px; box-shadow: inset 0px 2px 2px rgba(255,255,255,0.6); overflow: hidden; }
+
+/* The temporary slice container, also anchored at the stage centre. */
+#cc #group { left: 50%; top: 50%; position: absolute; }
+
+/* The move counter. Hidden by default; unchanged. */
+#count { display: inline-block; position: absolute; z-index: 10000; padding: 10px; border-radius: 6px; top: 15px; right: 15px; box-shadow: inset 0px 15px 30px rgba(0,0,0,0.1); min-width: 60px; margin: 0px auto; border-top: 1px solid rgba(255,255,255,0.5); border-bottom: 1px solid rgba(0,0,0,0.1); font-family: Helvetica,Arial; font-weight: 100; text-align: center; text-shadow: 0px -1px 0px #fff; font-size: 16px; color: #333; display: none; }
+
+/* ---- Genio logo reveal ----
+ * The logo layer that sits on top of each sticker. Fades in when the script
+ * adds the "solved" class, i.e. when that whole side has become one colour.
+ * Unchanged. */
+.cube span b i {
+	position: absolute;
+	left: 0; top: 0;
+	width: 100%; height: 100%;
+	display: block;
+	background-repeat: no-repeat;
+	background-size: 300% 300%;
+	border-radius: 5px;
+	opacity: 0;
+	transition: opacity 0.45s ease;
+	pointer-events: none;
+}
+.cube span b.solved i { opacity: 1; }
+
+/* Notes on removed elements (brief, section 2): #vid, #touch, #messages and
+ * the #solve rule were leftovers from the original pen, not referenced by
+ * the script, and have been dropped from both this stylesheet and the
+ * markup the plugin outputs. */
